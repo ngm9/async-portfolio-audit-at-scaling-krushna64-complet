@@ -16,6 +16,18 @@ This financial trading application handles millions of trades, portfolio aggrega
 - Enhance the audit logging flow so it consistently records events and avoids gaps during typical usage.
 - Validate that these targeted changes help the service behave more reliably under normal read/write activity.
 
+### Database and Compliance Improvements
+- Added strong `UNIQUE` and foreign key constraints for `portfolios`, `trades`, and `audit_logs` to protect referential integrity.
+- Created composite indexes for frequent query paths, including `trades(portfolio_id, trade_time)`, `market_data(ticker, trade_time)`, and `audit_logs(trade_id, log_timestamp DESC)`.
+- Refactored portfolio summary aggregation to execute inside the database rather than loading full trade sets into Python.
+- Converted audit logging to a fresh async session in background tasks so log writes do not depend on request-scoped session lifetimes.
+- Preserved audit records with `ON DELETE SET NULL` for trade removal, supporting long-term regulatory retention.
+
+### Observability and Production Readiness
+- Added request-level exception handling and structured logging around failed DB operations.
+- Designed summary and audit queries to rely on indexed columns and to avoid event-loop blocking through async SQLAlchemy patterns.
+- The revised schema and query paths support faster portfolio reporting and audit retrievals under heavy load.
+
 ### How to Verify
 - Use database tools to get a quick sense of whether your indexing or schema refinements result in more efficient access patterns.
 - Hit a handful of reporting and audit-related endpoints to confirm noticeably smoother responses after your changes.

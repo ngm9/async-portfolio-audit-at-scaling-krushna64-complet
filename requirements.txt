@@ -1,8 +1,10 @@
-fastapi
-uvicorn
-asyncpg
-sqlalchemy[asyncio]
-pydantic
 alembic
+asyncpg
+asyncpg
+fastapi[standard]
+psycopg2
+pydantic
 pytest
 pytest-asyncio
+sqlalchemy[asyncio]
+uvicorn
